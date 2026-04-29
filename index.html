@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>traceOwl v2.0.0 — Geolocation Tracking Command Center</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🦉</text></svg>">
+</head>
+<body>
+
+    <!-- ===== ANIMATED BACKGROUND CANVAS ===== -->
+    <canvas id="networkCanvas" aria-hidden="true"></canvas>
+
+    <!-- ===== ASCII BANNER ===== -->
+    <header id="banner">
+        <pre id="asciiBanner"></pre>
+        <div class="banner-sub">
+            <span class="badge badge-green">● LIVE</span>
+            <span class="badge badge-cyan">v2.0.0</span>
+            <span class="badge badge-purple" id="bannerStats">0 captures</span>
+        </div>
+    </header>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <div class="container">
+
+        <!-- ===== LEFT PANEL: CAMPAIGN CONFIGURATION ===== -->
+        <div class="panel panel-left" id="campaignPanel">
+
+            <!-- SECTION: Campaign Configuration -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚙</span>
+                    <h2>CAMPAIGN CONFIG</h2>
+                    <span class="card-toggle" onclick="toggleCard(this)">−</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <label for="campName">Campaign Name</label>
+                        <input type="text" id="campName" placeholder="e.g. RedTeam Q2 Phish" value="Operation NightOwl">
+                    </div>
+                    <div class="form-row">
+                        <label for="imgUrl">Tracking Image URL <span class="hint">(1×1 pixel)</span></label>
+                        <input type="url" id="imgUrl" placeholder="https://example.com/tracker.png" value="https://i.imgur.com/4mzV3QF.gif">
+                    </div>
+                    <div class="form-row">
+                        <label for="articleUrl">Redirect URL <span class="hint">(after capture)</span></label>
+                        <input type="url" id="articleUrl" placeholder="https://interesting-article.com" value="https://en.wikipedia.org/wiki/Social_engineering_(security)">
+                    </div>
+                    <div class="form-row">
+                        <label for="ngrokUrl">Callback URL <span class="hint">(your ngrok/CC endpoint)</span></label>
+                        <input type="url" id="ngrokUrl" placeholder="http://abc123.ngrok.io">
+                    </div>
+                    <div class="form-row">
+                        <label for="redirectDelay">Redirect Delay <span class="hint">(seconds)</span></label>
+                        <input type="number" id="redirectDelay" min="0" max="30" value="3">
+                    </div>
+                    <div class="form-row">
+                        <label>Geolocation API</label>
+                        <div class="radio-group">
+                            <label class="radio-label active" data-api="ip-api">
+                                <input type="radio" name="apiSelect" value="ip-api" checked>
+                                <span class="radio-btn">▼</span> ip-api.com <span class="badge badge-green">FREE</span>
+                            </label>
+                            <label class="radio-label" data-api="bigdatacloud">
+                                <input type="radio" name="apiSelect" value="bigdatacloud">
+                                <span class="radio-btn">▼</span> BigDataCloud <span class="badge badge-green">FREE</span>
+                            </label>
+                            <label class="radio-label" data-api="ipgeolocation">
+                                <input type="radio" name="apiSelect" value="ipgeolocation">
+                                <span class="radio-btn">▼</span> ipgeolocation.io
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-row" id="apiKeyRow" style="display:none;">
+                        <label for="apiKey">API Key</label>
+                        <input type="password" id="apiKey" placeholder="Enter your ipgeolocation.io API key">
+                    </div>
+                    <div class="form-row">
+                        <label for="pageTitle">Tracking Page Title</label>
+                        <input type="text" id="pageTitle" placeholder="Breaking News..." value="BREAKING: Major Security Vulnerability Discovered">
+                    </div>
+                    <div class="form-row">
+                        <label for="pageTheme">Page Theme</label>
+                        <select id="pageTheme">
+                            <option value="neutral">Neutral / Clean</option>
+                            <option value="news" selected>Urgent News</option>
+                            <option value="tech">Tech Blog</option>
+                            <option value="dark">Dark / Minimal</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="generateTrackingPage()">
+                            ◆ GENERATE TRACKING PAGE
+                        </button>
+                        <button class="btn btn-secondary" onclick="copyToClipboard('#generatedCode')">
+                            📋 Copy HTML
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Generated Code Preview -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📄</span>
+                    <h2>TRACKING PAGE OUTPUT</h2>
+                    <span class="card-toggle" onclick="toggleCard(this)">−</span>
+                </div>
+                <div class="card-body">
+                    <pre id="generatedCode" class="code-output"><span class="text-muted">// Configure your campaign above and click GENERATE</span></pre>
+                    <div class="btn-group" style="margin-top:10px;">
+                        <button class="btn btn-primary" onclick="downloadTrackingPage()">⬇ DOWNLOAD tracking.html</button>
+                        <button class="btn btn-secondary" onclick="previewTrackingPage()">👁 PREVIEW</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Usage Instructions -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">ℹ</span>
+                    <h2>QUICK START</h2>
+                    <span class="card-toggle" onclick="toggleCard(this)">−</span>
+                </div>
+                <div class="card-body">
+                    <ol class="instruction-list">
+                        <li><strong>Configure</strong> your campaign settings above</li>
+                        <li>Click <strong>GENERATE</strong> to create the tracking page</li>
+                        <li><strong>Download</strong> the <code>tracking.html</code> file</li>
+                        <li>Host it via <strong>ngrok</strong> or any static host:
+                            <pre class="inline-code">ngrok http 8080 --subdomain=your-campaign</pre>
+                        </li>
+                        <li>Send the ngrok URL to your target(s)</li>
+                        <li>Watch geolocation data roll in <strong>below</strong> ⬇</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== RIGHT PANEL: DASHBOARD ===== -->
+        <div class="panel panel-right" id="dashboardPanel">
+
+            <!-- SECTION: Stats Overview -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <h2>LIVE DASHBOARD</h2>
+                    <span class="badge badge-red" id="listeningStatus">● LISTENING</span>
+                    <div class="card-actions">
+                        <button class="btn-icon" onclick="exportCapturesCSV()" title="Export CSV">⬇</button>
+                        <button class="btn-icon" onclick="clearCaptures()" title="Clear All">✕</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-box">
+                            <span class="stat-value" id="statVisits">0</span>
+                            <span class="stat-label">Total Visits</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value" id="statUnique">0</span>
+                            <span class="stat-label">Unique IPs</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value" id="statCountries">0</span>
+                            <span class="stat-label">Countries</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value" id="statProxy">0</span>
+                            <span class="stat-label">Proxy/VPN</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value" id="statMobile">0</span>
+                            <span class="stat-label">Mobile</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value" id="statToday">0</span>
+                            <span class="stat-label">Today</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Live Console / Log -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⎚</span>
+                    <h2>CONSOLE LOG</h2>
+                    <span class="badge badge-cyan" id="logCount">0 events</span>
+                    <button class="btn-icon" onclick="clearLog()" title="Clear Log">✕</button>
+                </div>
+                <div class="card-body card-body-scroll" id="consoleLog">
+                    <div class="log-entry log-info">[SYSTEM] traceOwl v2.0.0 initialized</div>
+                    <div class="log-entry log-info">[SYSTEM] Listening for geolocation callbacks...</div>
+                </div>
+            </div>
+
+            <!-- SECTION: Captures Table -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🗂</span>
+                    <h2>CAPTURE HISTORY</h2>
+                    <span class="badge" id="captureCount">0 total</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table class="capture-table" id="captureTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Timestamp</th>
+                                    <th>IP Address</th>
+                                    <th>Country</th>
+                                    <th>City</th>
+                                    <th>ISP</th>
+                                    <th>Proxy</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="captureBody">
+                                <tr><td colspan="8" class="text-muted" style="text-align:center;">No captures yet. Deploy your tracking page!</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: Detail View -->
+            <div class="card" id="detailCard" style="display:none;">
+                <div class="card-header">
+                    <span class="card-icon">🔍</span>
+                    <h2>CAPTURE DETAIL</h2>
+                    <button class="btn-icon" onclick="closeDetail()">✕</button>
+                </div>
+                <div class="card-body">
+                    <div class="tabs">
+                        <button class="tab active" data-tab="details" onclick="switchTab(this)">Details</button>
+                        <button class="tab" data-tab="raw" onclick="switchTab(this)">Raw JSON</button>
+                        <button class="tab" data-tab="map" onclick="switchTab(this)">Map</button>
+                    </div>
+                    <div class="tab-content active" id="tabDetails">
+                        <div class="detail-grid" id="detailGrid"></div>
+                    </div>
+                    <div class="tab-content" id="tabRaw">
+                        <pre id="detailRaw" class="code-output"></pre>
+                    </div>
+                    <div class="tab-content" id="tabMap">
+                        <div id="detailMap" style="width:100%;height:300px;background:#0f131f;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#5a6270;">
+                            <span>📍 Map integration placeholder — provide a Google Maps API key in script.js</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== PREVIEW MODAL ===== -->
+    <div id="previewModal" class="modal" style="display:none;">
+        <div class="modal-backdrop" onclick="closePreview()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>👁 Tracking Page Preview</h3>
+                <button class="btn-icon" onclick="closePreview()">✕</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script src="script.js"></script>
+</body>
+</html>
